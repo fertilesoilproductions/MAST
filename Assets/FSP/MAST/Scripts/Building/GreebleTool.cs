@@ -181,7 +181,8 @@ namespace MAST
                 MeshFilter hitFilter = null;
                 int hitTriangle = -1;
                 Vector3 hitLocal = Vector3.zero;
-                float closestDistance = float.MaxValue;
+                float closestFrontDistance = float.MaxValue;
+                float closestBackDistance = float.MaxValue;
 
                 foreach (MeshFilter filter in holder.GetComponentsInChildren<MeshFilter>())
                 {
@@ -208,16 +209,27 @@ namespace MAST
                     int triangleCount = data.triangles.Length / 3;
                     for (int tri = 0; tri < triangleCount; tri++)
                     {
-                        if (!RayIntersectsTriangle(localRay, data, tri, out float localDistance))
+                        if (!RayIntersectsTriangle(localRay, data, tri,
+                                out float localDistance, out bool frontFacing))
                             continue;
 
                         Vector3 local = localRay.GetPoint(localDistance);
                         float worldDistance = Vector3.Distance(
                             worldRay.origin, meshTransform.TransformPoint(local));
 
-                        if (worldDistance < closestDistance)
+                        if (!frontFacing)
                         {
-                            closestDistance = worldDistance;
+                            // Backfaces aren't targets, but they still OCCLUDE:
+                            // the ray must stop at the first surface it meets,
+                            // not sail through walls to a face behind them
+                            if (worldDistance < closestBackDistance)
+                                closestBackDistance = worldDistance;
+                            continue;
+                        }
+
+                        if (worldDistance < closestFrontDistance)
+                        {
+                            closestFrontDistance = worldDistance;
                             hitFilter = filter;
                             hitTriangle = tri;
                             hitLocal = local;
@@ -226,6 +238,13 @@ namespace MAST
                 }
 
                 if (hitFilter == null)
+                    return false;
+
+                // A backface CLEARLY in front of the best face means the
+                // pointer is looking at the back of something — no target.
+                // The epsilon tie-break keeps kit walls whose front and back
+                // faces coincide "shared walls between pieces" targetable
+                if (closestBackDistance < closestFrontDistance - 0.001f)
                     return false;
 
                 return BuildFaceFrame(hitFilter, hitTriangle, hitLocal);
@@ -447,13 +466,14 @@ namespace MAST
                 return !(hasNegative && hasPositive);
             }
 
-            // Möller–Trumbore with backface culling "greebles only target
-            // faces looking at the camera".  det > 0 is front-facing for
-            // Unity's clockwise winding
+            // Two-sided Möller–Trumbore.  frontFacing reports which side was
+            // hit "det > 0 is front-facing for Unity's clockwise winding" —
+            // backfaces aren't placement targets but must still occlude
             private static bool RayIntersectsTriangle(Ray ray, MeshData data, int tri,
-                out float distance)
+                out float distance, out bool frontFacing)
             {
                 distance = 0f;
+                frontFacing = false;
 
                 Vector3 v0 = data.vertices[data.triangles[tri * 3]];
                 Vector3 v1 = data.vertices[data.triangles[tri * 3 + 1]];
@@ -464,7 +484,7 @@ namespace MAST
 
                 Vector3 p = Vector3.Cross(ray.direction, edge2);
                 float det = Vector3.Dot(edge1, p);
-                if (det < 1e-8f)
+                if (det > -1e-8f && det < 1e-8f)
                     return false;
 
                 float invDet = 1f / det;
@@ -483,6 +503,7 @@ namespace MAST
                     return false;
 
                 distance = t;
+                frontFacing = det > 0f;
                 return true;
             }
 
