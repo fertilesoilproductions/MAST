@@ -75,6 +75,7 @@ All tool code lives in the editor-only `FSP.MAST.Scripts` assembly.
 
 ## Documentation
 
+- [docs/WHATS-NEW-2.0.md](docs/WHATS-NEW-2.0.md) — what's new in MAST 2.0
 - [docs/MANUAL.md](docs/MANUAL.md) — the user manual
 - [CHANGELOG.md](CHANGELOG.md) — notable changes per release, back to v1.1
 - [docs/UNITY6-MIGRATION.md](docs/UNITY6-MIGRATION.md) — the Unity 6 migration
