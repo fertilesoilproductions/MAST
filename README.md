@@ -7,6 +7,8 @@ tool, randomize props, and bake the result into clean merged prefabs.
 
 MAST is a free tool with no restrictions, made to give new creators a hand up.
 
+![Building a grid-based scene with MAST — terrain and fences placed from the prefab palette](docs/images/mast-main.png)
+
 ## Features
 
 - **Grid placement** — draw single, draw continuous, and area-fill tools with a
@@ -27,6 +29,13 @@ MAST is a free tool with no restrictions, made to give new creators a hand up.
   replacement, and an assembly creator for kit-bashing placed pieces into
   reusable prefabs.
 - **Fully rebindable hotkeys** — any key, any combination of SHIFT/CTRL/ALT.
+
+![The greeble tool snapping posts to a lattice across the face of a placed model](docs/images/mast-greeble.png)
+*The greeble tool: point at any face, and surface details snap to an even lattice across it.*
+
+| Placement, occupancy, and greeble settings | The finalizing tools |
+| :---: | :---: |
+| ![The Settings tab](docs/images/mast-settings.png) | ![Merge Meshes and Replace Materials windows](docs/images/mast-tools.png) |
 
 ## Requirements
 
